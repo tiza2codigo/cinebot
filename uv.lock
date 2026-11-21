@@ -511,6 +511,7 @@ wheels = [
 name = "cinebot"
 version = "0.2.0"
 source = { editable = "." }
+default-groups = ["dev", "web"]
 dependencies = [
     { name = "fastapi" },
     { name = "numpy" },
