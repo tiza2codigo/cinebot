@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from cinebot.api import app
+from cinebot.config import settings
 
 
 @pytest.fixture
@@ -10,7 +11,8 @@ def client():
         yield client
 
 
-def test_health(client):
+def test_health(client, monkeypatch):
+    monkeypatch.setattr(settings, "mode", "light")
     response = client.get("/health")
     assert response.status_code == 200
     assert response.json()["mode"] == "light"
