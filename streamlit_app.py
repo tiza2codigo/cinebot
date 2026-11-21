@@ -1,6 +1,7 @@
 """CineBot en Streamlit Community Cloud: web y modo ligero en un proceso."""
 import logging
 import time
+from importlib.metadata import version
 
 import streamlit as st
 
@@ -12,6 +13,13 @@ logging.basicConfig(level=settings.log_level,
                     format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("cinebot")
 COLUMNS = ["title", "year", "genre", "rating"]
+
+
+@st.cache_resource
+def started() -> float:
+    log.info("CineBot %s arrancado", version("cinebot"))
+    return time.time()
+
 
 st.title("CineBot")
 chat, recs = st.tabs(["Chat", "Recomendaciones"])
@@ -40,3 +48,6 @@ with recs:
         found = found[found["rating"] >= min_rating].head(5)
         log.info("recomendar: %s -> %d películas", title, len(found))
         st.dataframe(found[COLUMNS], hide_index=True)
+
+minutes = round((time.time() - started()) / 60)
+st.caption(f"CineBot v{version('cinebot')} · {minutes} min en marcha")
