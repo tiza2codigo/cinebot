@@ -9,9 +9,10 @@ from sklearn.model_selection import cross_val_score
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
+from cinebot.config import settings
 from cinebot.data import DATA, load_catalog
 
-MODELS = DATA.parent / "models"
+MODELS = settings.models_dir
 NUMERIC = ["duration_min", "year", "budget_musd"]
 CATEGORIES = ["genre", "country", "director"]
 

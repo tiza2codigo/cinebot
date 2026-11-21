@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
+from cinebot.card import movie_card
 from cinebot.config import settings
 from cinebot.data import load_catalog
 from cinebot.light import answer
@@ -61,6 +62,14 @@ def movie(movie_id: int) -> dict:
     if found.empty:
         raise HTTPException(404, "Esa película no existe")
     return rows(found)[0]
+
+
+@app.get("/movies/{movie_id}/card")
+def card(movie_id: int) -> dict:
+    try:
+        return movie_card(movie_id)
+    except KeyError:
+        raise HTTPException(404, "Esa película no existe")
 
 
 @app.get("/titles")

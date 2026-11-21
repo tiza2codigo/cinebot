@@ -1,10 +1,13 @@
-"""CineBot en Streamlit Community Cloud: web y modo ligero en un proceso."""
+"""La web de CineBot: con la API, el asistente completo; sin ella, el modo ligero."""
 import logging
+import os
 import time
 from importlib.metadata import version
 
+import httpx
 import streamlit as st
 
+from cinebot.card import movie_card
 from cinebot.config import settings
 from cinebot.light import CATALOG, answer
 from cinebot.ml import recommend
@@ -13,6 +16,7 @@ logging.basicConfig(level=settings.log_level,
                     format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("cinebot")
 COLUMNS = ["title", "year", "genre", "rating"]
+API = os.environ.get("CINEBOT_API")  # en la nube no hay API: modo ligero
 
 
 @st.cache_resource
@@ -21,8 +25,15 @@ def started() -> float:
     return time.time()
 
 
+def reply_to(question: str) -> str:
+    if not API:
+        return answer(question)
+    data = {"question": question, "history": st.session_state.messages}
+    return httpx.post(f"{API}/ask", json=data, timeout=120).json()["answer"]
+
+
 st.title("CineBot")
-chat, recs = st.tabs(["Chat", "Recomendaciones"])
+chat, sheet, recs = st.tabs(["Chat", "Ficha", "Recomendaciones"])
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
@@ -33,12 +44,29 @@ with chat:
     question = st.chat_input("Pregúntale a CineBot")
     if question:
         start = time.perf_counter()
-        reply = answer(question)
+        reply = reply_to(question)
         log.info("chat: %.0f ms", (time.perf_counter() - start) * 1000)
         box.chat_message("user").write(question)
         box.chat_message("assistant").write(reply)
         st.session_state.messages += [{"role": "user", "content": question},
                                       {"role": "assistant", "content": reply}]
+
+with sheet:
+    title = st.selectbox("Película", sorted(CATALOG["title"]), index=None)
+    if title:
+        movie_id = CATALOG.loc[CATALOG["title"] == title, "movie_id"].iloc[0]
+        card = movie_card(int(movie_id))
+        rating, predicted, leo = st.columns(3)
+        rating.metric("Nota", card["rating"])
+        predicted.metric("Nota predicha", card["predicted_rating"])
+        leo.metric("A Leo le gustará", f"{card['leo_likes']:.0%}")
+        reviews = card["reviews"]
+        if reviews['count']:
+            st.write(f"Qué opina la gente: {reviews['count']} reseñas, "
+                     f"{reviews['positive']:.0%} positivas")
+        st.write(f"Género del cartel: {card['poster_genre'] or 'solo en local'}")
+        st.dataframe(card["similar"], hide_index=True)
+        st.caption(card["explanation"])
 
 with recs:
     title = st.selectbox("Una película que te guste", sorted(CATALOG["title"]))

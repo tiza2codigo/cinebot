@@ -3,7 +3,9 @@ from pathlib import Path
 
 import pandas as pd
 
-DATA = Path(__file__).parents[2] / "data"
+from cinebot.config import settings
+
+DATA = settings.data_dir
 
 
 def load_catalog(path: Path = DATA / "movies.csv") -> pd.DataFrame:

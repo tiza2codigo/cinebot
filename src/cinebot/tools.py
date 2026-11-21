@@ -1,26 +1,41 @@
 """Herramientas de CineBot: el modelo las pide y el programa las ejecuta."""
+from cinebot import card
 from cinebot.data import load_catalog
-from cinebot.ml import movie_reviews, recommend
-from cinebot.rag import cards
+from cinebot.services import get_services
 
 
 def lines(movies) -> str:
-    rows = [f"{m.title} ({m.year}) · nota {m.rating}" for m in movies.itertuples()]
+    rows = [f"«{m.title}» ({m.year}) · nota {m.rating}" for m in movies.itertuples()]
     return "\n".join(rows)
 
 
-def get_movie(title: str) -> str:
-    """Da la ficha de una película del catálogo: año, género, nota y sinopsis.
+def movie_card(title: str) -> str:
+    """Da la ficha de una película concreta: qué opina la gente,
+    si le gustará a Leo y cinco películas parecidas.
 
     Args:
         title: el título exacto de una película del catálogo
     """
-    found = cards().get(where={"title": title})["documents"]
-    return found[0] if found else f"{title} no está en el catálogo."
+    catalog = get_services().catalog
+    ids = catalog.index[catalog["title"] == title]
+    if ids.empty:
+        return f"{title} no está en el catálogo."
+    c = card.movie_card(ids[0])
+    reviews = c["reviews"]
+    opinion = (f"{reviews['count']} reseñas, {reviews['positive']:.0%} positivas"
+               if reviews["count"] else "sin reseñas")
+    similar = ", ".join(f"«{m['title']}»" for m in c["similar"])
+    return "\n".join([
+        f"«{c['title']}» ({c['year']}) · {c['genre']} · nota {c['rating']}",
+        f"Nota predicha: {c['predicted_rating']} · A Leo le gustará: {c['leo_likes']:.0%}",
+        f"Qué opina la gente: {opinion}",
+        f"Parecidas: {similar}",
+        f"Por qué: {c['explanation']}",
+    ])
 
 
 def search_catalog(genre: str, min_rating: float) -> str:
-    """Busca las mejores películas del catálogo de un género.
+    """Busca las mejores películas de un género, como Comedia o Terror.
 
     Args:
         genre: el género, como Comedia, Terror o Ciencia ficción
@@ -29,40 +44,13 @@ def search_catalog(genre: str, min_rating: float) -> str:
     catalog = load_catalog()
     same = catalog["genre"].str.lower() == genre.lower()
     found = catalog[same & (catalog["rating"] >= float(min_rating))]
-    return lines(found.nlargest(3, "rating")) or "No hay ninguna."
+    best = found.nlargest(3, "rating")
+    if best.empty:
+        return "No hay ninguna."
+    return f"Las mejores de {genre} con nota {min_rating} o más:\n" + lines(best)
 
 
-def similar_to(title: str) -> str:
-    """Recomienda películas parecidas a una del catálogo que le gustarán a Leo.
-
-    Args:
-        title: el título exacto de una película del catálogo
-    """
-    try:
-        movies = recommend(title, k=3)
-    except KeyError:
-        return f"{title} no está en el catálogo."
-    return lines(movies) or "Ninguna parecida le va a gustar."
-
-
-def reviews_summary(title: str) -> str:
-    """Resume lo que opina la gente de una película del catálogo.
-
-    Args:
-        title: el título exacto de una película del catálogo
-    """
-    try:
-        reviews = movie_reviews(title)
-    except KeyError:
-        return f"{title} no está en el catálogo."
-    if reviews.empty:
-        return f"{title} todavía no tiene reseñas."
-    positive = (reviews["predicted"] == "positive").mean()
-    return f"{title}: {len(reviews)} reseñas, {positive:.0%} positivas"
-
-
-TOOLS = {f.__name__: f for f in [get_movie, search_catalog,
-                                 similar_to, reviews_summary]}
+TOOLS = {f.__name__: f for f in [movie_card, search_catalog]}
 
 
 def run_tool(name: str, args: dict) -> str:

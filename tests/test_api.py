@@ -25,3 +25,9 @@ def test_unknown_movie(client):
 def test_bad_request(client):
     body = {"k": 3, "title_typo": "La sombra fría"}
     assert client.post("/recommend", json=body).status_code == 422
+
+
+def test_card_route(client):
+    response = client.get("/movies/1867/card")
+    assert response.json()["title"] == "El faro del desierto"
+    assert client.get("/movies/99999/card").status_code == 404

@@ -1,6 +1,6 @@
 [project]
 name = "cinebot"
-version = "0.2.0"
+version = "0.3.0"
 description = "CineBot, el asistente de cine del curso"
 requires-python = ">=3.12"
 dependencies = [
