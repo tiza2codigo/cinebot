@@ -1,4 +1,5 @@
 """La API de CineBot: el catálogo, el recomendador y el asistente."""
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, HTTPException
@@ -8,6 +9,8 @@ from cinebot.config import settings
 from cinebot.data import load_catalog
 from cinebot.light import answer
 from cinebot.ml import recommend
+
+logging.basicConfig(level=settings.log_level, format="%(levelname)s:     %(name)s · %(message)s")
 
 COLUMNS = ["movie_id", "title", "year", "genre", "rating"]
 state = {}
