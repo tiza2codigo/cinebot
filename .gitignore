@@ -1,0 +1,13 @@
+# Lo que no entra en Git
+.venv/
+.env
+.streamlit/secrets.toml
+__pycache__/
+.ruff_cache/
+.pytest_cache/
+mlruns/
+mlflow.db
+models/sentiment/
+models/posters.pt
+index/
+data/posters/

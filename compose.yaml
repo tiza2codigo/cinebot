@@ -1,0 +1,20 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      CINEBOT_MODE: light
+    env_file:
+      - path: .env
+        required: false
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    ports:
+      - "8501:8501"
+    environment:
+      CINEBOT_API: http://api:8000
+    depends_on:
+      - api

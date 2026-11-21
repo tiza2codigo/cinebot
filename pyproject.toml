@@ -1,0 +1,41 @@
+[project]
+name = "cinebot"
+version = "0.1.0"
+description = "CineBot, el asistente de cine del curso"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.165.0",
+    "numpy>=2.5.5",
+    "pandas>=3.1.1",
+    "pydantic-settings>=2.16.3",
+    "scikit-learn>=1.9.1",
+    "uvicorn>=0.54.0",
+]
+
+[project.optional-dependencies]
+ai = [
+    "chromadb>=1.5.9",
+    "ollama>=0.6.3",
+    "sentence-transformers>=6.3.0",
+    "torch>=2.15.0",
+    "torchvision>=0.29.2",
+    "transformers>=5.23.0",
+]
+
+[project.scripts]
+cinebot = "cinebot.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+web = [
+    "httpx>=0.28.1",
+    "streamlit>=1.67.0",
+]
