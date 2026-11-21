@@ -52,7 +52,7 @@ with chat:
                                       {"role": "assistant", "content": reply}]
 
 with sheet:
-    title = st.selectbox("Película", sorted(CATALOG["title"]), index=None)
+    title = st.selectbox("Película", sorted(CATALOG["title"]), index=None, placeholder="Elige una película")
     if title:
         movie_id = CATALOG.loc[CATALOG["title"] == title, "movie_id"].iloc[0]
         card = movie_card(int(movie_id))
