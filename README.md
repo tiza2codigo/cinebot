@@ -152,7 +152,7 @@ El material del curso (guiones, código de cada episodio y retos) está en [gith
 
 ## Licencia
 
-[MIT](LICENSE). Los datos son sintéticos y se distribuyen con la misma licencia.
+Código: [MIT](LICENSE). Datos sintéticos de `data/`: [CC BY 4.0](data/LICENSE).
 
 ## Aviso
 
@@ -189,7 +189,7 @@ uv run streamlit run streamlit_app.py
 - **Light mode** (what the demo runs): no LLM and no PyTorch. The chat answers with rules over the catalog and the recommender, and review sentiment comes precomputed. For the API, set `CINEBOT_MODE=light` and run `uv run uvicorn cinebot.api:app`.
 - **Full mode** (on your own computer): `uv sync --extra ai`, install [Ollama](https://ollama.com) and run `ollama pull llama3.2:3b`, add the models you train in the course (`models/posters.pt` in level 6, `models/sentiment/` in level 7), and build the Chroma index with `uv run python index.py`. Then start the API and run the web app with `CINEBOT_API=http://localhost:8000`.
 
-CineBot needs no API keys or accounts. Course material: [github.com/tiza2codigo/python-para-ia](https://github.com/tiza2codigo/python-para-ia). License: [MIT](LICENSE).
+CineBot needs no API keys or accounts. Course material: [github.com/tiza2codigo/python-para-ia](https://github.com/tiza2codigo/python-para-ia). License: code [MIT](LICENSE), synthetic data in `data/` [CC BY 4.0](data/LICENSE).
 
 — Notice —
 - **Free tools:** everything we use in this course (Python, VS Code, uv, Google Colab, Ollama, GitHub, Streamlit Community Cloud, etc.) was free, or had a free tier, at the time of recording. Each service sets its own terms, limits and prices, and these may change. Check them yourself before signing up or entering a card. If you do enter one, set a spending alert or limit.
